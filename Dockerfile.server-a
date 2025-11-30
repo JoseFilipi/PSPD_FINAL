@@ -1,0 +1,38 @@
+FROM gcc:11 as builder
+
+# Instala as dependências de build (pkg-config, CMake, gRPC, Protobuf)
+RUN apt-get update && apt-get install -y \
+    pkg-config \
+    cmake \
+    build-essential \
+    libgrpc++-dev \
+    libprotobuf-dev \
+    protobuf-compiler-grpc \
+    --no-install-recommends
+
+WORKDIR /app
+
+# Copia todo o código fonte do projeto para dentro da imagem
+COPY . .
+
+# Executa o CMake para configurar o projeto e o make para compilar
+RUN cmake -B build .
+RUN cmake --build build --target forca_server -j $(nproc)
+
+FROM debian:bullseye-slim
+
+# Instala apenas as bibliotecas de runtime necessárias
+RUN apt-get update && apt-get install -y \
+    libgrpc++1 \
+    libprotobuf23 \
+    --no-install-recommends && \
+    rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Copia o executável compilado do estágio de build e o arquivo de palavras
+COPY --from=builder /app/build/forca_server .
+COPY server_a/palavras.txt .
+
+# Comando para executar o servidor
+CMD ["./forca_server"]

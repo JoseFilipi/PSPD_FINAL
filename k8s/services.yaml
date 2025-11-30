@@ -1,0 +1,43 @@
+# --- Service para o Servidor A (Jogo) ---
+apiVersion: v1
+kind: Service
+metadata:
+  name: service-a
+spec:
+  clusterIP: 10.96.100.10
+  selector:
+    app: forca-server-a
+  ports:
+    - protocol: TCP
+      port: 50051
+      targetPort: 50051
+---
+# --- Service para o Servidor B (Dicas) ---
+apiVersion: v1
+kind: Service
+metadata:
+  name: service-b
+spec:
+  clusterIP: 10.96.100.11
+  selector:
+    app: forca-server-b
+  ports:
+    - protocol: TCP
+      port: 50052
+      targetPort: 50052
+---
+# --- Service para o Gateway Python (P) ---
+apiVersion: v1
+kind: Service
+metadata:
+  name: service-p
+spec:
+  clusterIP: 10.96.100.9
+  type: NodePort
+  selector:
+    app: forca-python-p
+  ports:
+    - protocol: TCP
+      port: 8080
+      targetPort: 8080
+      nodePort: 30007

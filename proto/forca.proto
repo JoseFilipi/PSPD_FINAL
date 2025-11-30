@@ -1,0 +1,74 @@
+syntax = "proto3";
+
+package forca;
+
+// Serviço A: Gerencia a lógica principal do Jogo da Forca
+service Forca {
+    // Inicia um novo jogo e retorna o estado inicial (unary call)
+    rpc IniciarJogo(PedidoNovoJogo) returns (EstadoJogo);
+
+    // Envia uma letra e recebe o estado atualizado do jogo (unary call)
+    rpc AdivinharLetra(LetraAdivinhada) returns (EstadoJogo);
+
+    // Envia um palpite final para a palavra (client-streaming call)
+    rpc PalpiteFinal(stream LetraAdivinhada) returns (ResultadoFinal);
+
+    // Mantém o cliente atualizado sobre o estado do jogo (server-streaming call)
+    // Ex: para notificar múltiplos jogadores no futuro ou um observador.
+    rpc AcompanharJogo(PedidoJogo) returns (stream EstadoJogo);
+}
+
+// Serviço B: Gerencia o chat de dicas com o LLM
+service Dicas {
+    // Chat de dicas em tempo real (bidirectional streaming call)
+    rpc ChatDicas(stream MensagemChat) returns (stream MensagemChat);
+}
+
+// --- Mensagens para o serviço Forca ---
+
+message PedidoNovoJogo {
+    // Pode ser vazio ou conter níveis de dificuldade no futuro
+}
+
+message LetraAdivinhada {
+    string id_jogo = 1;
+    string letra = 2;
+}
+
+message PedidoJogo {
+    string id_jogo = 1;
+}
+
+message EstadoJogo {
+    // Definimos o enum para o status aqui dentro
+    enum Status {
+        // Por convenção, o valor 0 é o padrão e não deve ser usado diretamente
+        JOGO_INDEFINIDO = 0;
+        JOGANDO = 1;
+        VITORIA = 2;
+        DERROTA = 3;
+    }
+
+    string id_jogo = 1;
+    string palavra_mascarada = 2; // ex: "a _ p _ _ a"
+    int32 tentativas_restantes = 3;
+    string letras_erradas = 4;
+    // Agora o campo 'status' usa o nosso enum
+    Status status = 5;
+}
+
+message ResultadoFinal {
+    string id_jogo = 1;
+    bool acertou = 2;
+    string mensagem = 3;
+}
+
+
+// --- Mensagens para o serviço Dicas ---
+
+message MensagemChat {
+    string id_jogo = 1;
+    string autor = 2; // "jogador" ou "dica_bot"
+    string texto = 3;
+    string palavra_mascarada = 4; // CONTEXTO ADICIONADO PARA O LLM
+}

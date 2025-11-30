@@ -1,0 +1,42 @@
+# --- Service para o Servidor A (REST) ---
+apiVersion: v1
+kind: Service
+metadata:
+  name: forca-server-a-rest-service
+spec:
+  selector:
+    app: forca-server-a-rest
+  ports:
+    - protocol: TCP
+      port: 3001
+      targetPort: 3001
+  type: ClusterIP
+---
+# --- Service para o Servidor B (REST) ---
+apiVersion: v1
+kind: Service
+metadata:
+  name: forca-server-b-rest-service
+spec:
+  selector:
+    app: forca-server-b-rest
+  ports:
+    - protocol: TCP
+      port: 5001
+      targetPort: 5001
+  type: ClusterIP
+---
+# --- Service para o Gateway (REST) ---
+apiVersion: v1
+kind: Service
+metadata:
+  name: forca-gateway-rest-service
+spec:
+  selector:
+    app: forca-gateway-rest
+  ports:
+    - protocol: TCP
+      port: 8080
+      targetPort: 8080
+      nodePort: 30081  # Porta externa diferente do gRPC (30080)
+  type: NodePort

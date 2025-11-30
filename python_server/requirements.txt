@@ -1,0 +1,5 @@
+grpcio
+grpcio-tools
+Flask
+Flask-Cors
+Flask-SocketIO

@@ -1,0 +1,12 @@
+# Ignorar a pasta de build local do C++
+build/
+
+# Ignorar o ambiente virtual do Python
+python_server/venv/
+
+# Ignorar arquivos do Git
+.git/
+.gitignore
+
+# Ignorar arquivos de configuração de editores
+.vscode/

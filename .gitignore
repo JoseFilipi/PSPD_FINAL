@@ -1,0 +1,41 @@
+# Virtual environments
+/python_server/venv
+venv/
+env/
+
+# Build directories
+/build
+build/
+**/build/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Node modules
+node_modules/
+npm-debug.log*
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+
+# Test results
+performance_results_*.json
+
+# Generated proto files
+forca_pb2.py
+forca_pb2_grpc.py

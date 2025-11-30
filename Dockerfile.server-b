@@ -1,0 +1,32 @@
+# Estágio 1: Build
+FROM gcc:11 as builder
+
+RUN apt-get update && apt-get install -y \
+    pkg-config \
+    cmake \
+    build-essential \
+    libgrpc++-dev \
+    libprotobuf-dev \
+    protobuf-compiler-grpc \
+    libcurl4-openssl-dev \
+    --no-install-recommends
+
+WORKDIR /app
+COPY . .
+RUN cmake -B build .
+RUN cmake --build build --target dicas_server -j $(nproc)
+
+# Estágio 2: Final
+FROM debian:bullseye-slim
+
+RUN apt-get update && apt-get install -y \
+    libgrpc++1 \
+    libprotobuf23 \
+    libcurl4 \
+    ca-certificates \
+    --no-install-recommends && \
+    rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+COPY --from=builder /app/build/dicas_server .
+CMD ["./dicas_server"]

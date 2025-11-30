@@ -1,0 +1,70 @@
+# --- Deployment para o Servidor A (REST - Jogo) ---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: forca-server-a-rest-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: forca-server-a-rest
+  template:
+    metadata:
+      labels:
+        app: forca-server-a-rest
+    spec:
+      containers:
+      - name: server-a-rest-container
+        image: forca-server-a-rest:v1
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 3001
+---
+# --- Deployment para o Servidor B (REST - Dicas) ---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: forca-server-b-rest-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: forca-server-b-rest
+  template:
+    metadata:
+      labels:
+        app: forca-server-b-rest
+    spec:
+      containers:
+      - name: server-b-rest-container
+        image: forca-server-b-rest:v1
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 5001
+---
+# --- Deployment para o Gateway Python (REST) ---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: forca-gateway-rest-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: forca-gateway-rest
+  template:
+    metadata:
+      labels:
+        app: forca-gateway-rest
+    spec:
+      containers:
+      - name: gateway-rest-container
+        image: forca-gateway-rest:v1
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8080
+        env:
+        - name: SERVER_A_URL
+          value: "http://forca-server-a-rest-service:3001"
+        - name: SERVER_B_URL
+          value: "http://forca-server-b-rest-service:5001"

@@ -1,0 +1,18 @@
+FROM python:3.9-slim
+
+WORKDIR /app
+
+# Copia os arquivos de código e de dependências
+COPY python_server/requirements.txt .
+COPY python_server/forca_pb2.py .
+COPY python_server/forca_pb2_grpc.py .
+COPY python_server/server.py .
+
+# Instala as dependências
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Expõe a porta 8080 onde o Flask roda
+EXPOSE 8080
+
+# Comando para executar o servidor
+CMD ["python3", "server.py"]

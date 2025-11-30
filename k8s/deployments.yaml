@@ -1,0 +1,68 @@
+# --- Deployment para o Servidor A (Jogo) ---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: forca-server-a-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: forca-server-a
+  template:
+    metadata:
+      labels:
+        app: forca-server-a
+    spec:
+      containers:
+      - name: server-a-container
+        image: forca-server-a:v1
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 50051
+---
+# --- Deployment para o Servidor B (Dicas) ---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: forca-server-b-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: forca-server-b
+  template:
+    metadata:
+      labels:
+        app: forca-server-b
+    spec:
+      containers:
+      - name: server-b-container
+        image: forca-server-b:v1
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 50052
+---
+# --- Deployment para o Gateway Python (P) ---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: forca-python-p-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: forca-python-p
+  template:
+    metadata:
+      labels:
+        app: forca-python-p
+    spec:
+      containers:
+      - name: python-p-container
+        image: forca-python-p:v1
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8080
+        env:
+        - name: GRPC_DNS_RESOLVER
+          value: "native"
